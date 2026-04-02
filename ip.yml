@@ -1,0 +1,29 @@
+---
+
+- name: Manage DNS settings
+  hosts: all
+  vars:
+    network_provider: nm
+    network_connections:
+      - name: RHCEPRAC
+        interface_name: enp0s3
+        type: ethernet
+        state: down  
+        ip:
+          
+          dhcp4: false
+          gateway4: 192.0.2.1
+          dns:
+            - 198.51.100.5
+          address:
+            - 192.168.186.1/24
+  roles:
+    - rhel-system-roles.network
+
+  tasks: 
+    - name: 
+      hostname: 
+        name: "{{ inventory_hostname }}" 
+
+
+      

@@ -1,0 +1,24 @@
+---
+
+- name: install latest packages
+  hosts: all 
+  become: true
+  tasks:
+  
+    - name: install http and firewall for firewalld 
+      dnf: 
+        name:
+          - httpd
+          - python3-firewall
+        state: latest 
+
+    - name: update all packages      
+      dnf:
+        name:  
+        - "*"
+        state: latest    
+
+    - name: install group package
+      dnf: 
+        name: "@ Container Management" 
+        state: latest       

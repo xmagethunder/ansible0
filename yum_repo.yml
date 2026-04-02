@@ -1,0 +1,25 @@
+---
+
+- name: make yum repository 
+  hosts: all 
+  become: true
+  tasks: 
+    
+    - name: 
+      yum_repository:
+        name: "{{ item.name }}"
+        description: "{{ item.description }}"
+        file: ansible
+        baseurl: "{{ item.baseurl }}"
+        gpgcheck: no
+        gpgkey: "{{ item.gpgkey }}"
+        enabled: no
+      loop: 
+        - name: BaseOS
+          description: BaseOS Repository 
+          baseurl: http://unitservice.onsite/BaseOS
+          gpgkey: http://unitserrvice.gp.check/BaseOS
+        - name: AppStream 
+          description: AppStream Repository
+          baseurl: http://unitservice.onsite/AppStream
+          gpgkey: http://unitservice.gp.check/AppStream    

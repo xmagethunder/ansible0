@@ -1,0 +1,8 @@
+---
+# vars file for jinja
+
+
+
+directory: /RHCEdev
+group: RHCEdev  
+

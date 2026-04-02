@@ -1,0 +1,68 @@
+---
+
+- name: index.html pages
+  hosts: all 
+  become: true
+  tasks: 
+
+    - name: 
+      package_facts: 
+    
+    - name: policy core utils 
+      dnf:
+        name: "{{ item }}"
+        state: present   
+      loop:   
+        - "policycoreutils-python-utils"
+        - "python3-firewall"
+        - httpd
+      when: item not in ansible_facts.packages
+
+    - name: 
+      seport: 
+        ports: 80
+        proto: tcp
+        setype: http_port_t  
+        state: present
+
+    - name: http config
+      lineinfile: 
+        path: /etc/httpd/conf/httpd.conf 
+        regex: "^#?Listen 80"
+        state: present
+        line: "Listen 80"      
+
+    - name: 
+      firewalld:
+        port: 80/tcp
+        permanent: true
+        state: enabled
+        immediate: true  
+      
+    - firewalld:
+        service: http  
+        permanent: true
+        state: enabled
+        immediate: true    
+
+
+    - name: create content copy
+      copy: 
+        content: |
+         WELCOME TO RHCE!!
+         
+        dest: /var/www/html/index.html   
+        force: true
+  
+    - name: sefcontext
+      sefcontext: 
+        target: '/var/www/html(/.*)?'
+        setype: httpd_sys_content_t
+        state: present
+
+    - name: 
+      command: restorecon -Rv /var/www/html
+
+    - name: 
+      reboot:     
+

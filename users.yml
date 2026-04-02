@@ -1,0 +1,35 @@
+---
+
+- name: create users and groups 'dev' and 'prod'
+  hosts: all
+  become: true
+  # --vault-pass-file encrypt.txt  
+  vars_files: usersvars.yml   
+  tasks: 
+
+    - name: create groups prod and dev
+      group:
+        name: "{{ item.group }}"
+        state: present 
+      loop: "{{ users }}" 
+      no_log: true
+
+    - name: create users
+      user: 
+        name: "{{ item.name }}"
+        group: "{{ item.group }}"
+        password: "{{ item.encrypt | password_hash('sha512') }}"  
+        state: present 
+      loop: "{{ users }}"
+      no_log: true
+
+    - name: create directories for users
+      file: 
+        state: directory 
+        path: "/home/{{ item.name }}/{{ item.group }}" 
+        owner: "{{ item.name }}" 
+        mode: "0744"
+      loop: "{{ users }}"     
+      no_log: true
+         
+       

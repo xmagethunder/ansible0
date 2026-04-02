@@ -1,0 +1,15 @@
+---
+
+- name: stdout
+  hosts: all
+  become: true
+  tasks: 
+
+    - name: 
+      shell:
+        cmd: "echo 'not in time'" 
+      register: llm 
+
+    - debug: 
+        var: llm     
+

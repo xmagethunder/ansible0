@@ -1,0 +1,11 @@
+---
+# handlers file for jinja
+
+
+- handlers: 
+    name: service
+    firewalld: 
+      state: enabled
+      service: http
+      immediate: true
+      permanent: true

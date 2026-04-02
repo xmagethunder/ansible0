@@ -1,0 +1,82 @@
+--- 
+
+- name: checkvolume group exists and size
+  hosts: all
+  become: true
+  ignore_errors: yes
+  tasks: 
+      
+    - name: print msg
+      debug: 
+        msg: logical volume group RHCE EXISTS... (proceeding)
+      when: ansible_facts['lvm']['vgs']['RHCE'] is defined      
+      register: data
+      failed_when: ansible_facts['lvm']['vgs']['RHCE'] is not defined  
+    
+    - name:
+      debug: 
+        var: data
+
+    - name:
+      debug:
+        msg: volume group does not exist
+      when: data.skipped is defined
+
+    - name:
+      lvol:
+        vg: RHCE
+        lv: lvol1
+        size: 20G 
+      when: data.msg is defined   
+      register: metric
+
+    - name:
+      debug:
+        msg: "Insufficient free space on disk {{ ansible_facts['lvm']['vgs']['RHCE']['free_g'] }} G left"      
+      when:
+        -  metric is failed and "Insufficient free space" in metric.err
+
+    - name: 
+      debug: 
+        var: metric    
+
+    - name: 
+      lvol:      
+        vg: RHCE
+        lv: lvol1
+        size: 5G
+      when: 
+        - metric is failed
+        - ansible_lvm.vgs.RHCE.free_g | int > 10 
+        - ansible-lvm.lvs.lvol1 is not defined 
+
+    - name:
+      filesystem: 
+        fstype: xfs
+        dev: /dev/RHCE/lvol1
+    
+    - name:
+      stat:
+        path: /mnt/RHCA
+      register: mnt
+
+    - name:
+      debug:
+        var: mnt
+
+    - name:
+      file: 
+        state: directory
+        path: /mnt/RHCA
+      when: not mnt.stat.exists
+              
+    - name:
+      mount:
+        state: mounted
+        opts: defaults
+        src: /dev/RHCE/lvol1
+        path: /mnt/RHCA
+        passno: 0
+        dump: 0
+        fstype: xfs  
+           

@@ -1,0 +1,34 @@
+---
+
+- name: volumg group check err
+  hosts: all
+  become: true
+  ignore_errors: yes
+  tasks: 
+
+    - name: 
+      lvol: 
+        lv: task
+        vg: esc
+        size: 15G
+      register: volume
+
+        # name: 
+        # debug: 
+        # var: volume
+
+    - name: 
+      lvol: 
+        lv: task
+        vg: RHCE
+        size: 40G
+      register: vol
+
+        # name: 
+        #debug: 
+        # var: vol
+
+    - name: 
+      debug: 
+        msg: Volume group esc does not exist 
+      when: "'Volume group esc does not exist' in volume.msg"      

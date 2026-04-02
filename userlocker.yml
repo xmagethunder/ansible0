@@ -1,0 +1,74 @@
+---
+
+- name: create user from list
+  hosts: prod
+  become: yes
+  vars_files: 
+    - locker.yml 
+
+  tasks: 
+
+    - name: create groups
+      group: 
+        name: "{{ item.group }}"
+        state: present
+      loop: "{{ users }}"
+      when: "'prod' in item.group"
+
+    - name: create sudoers.d 
+      copy: 
+        content: | 
+          "{{ item.name }}" ALL= (ALL) NOPASSWD: ALL
+        mode: "0440"
+        dest: "/etc/sudoers.d/{{ item.name }}" 
+        validate: visudo -csf %s      
+      when: item.group == 'prod'
+      loop: "{{ users }}" 
+      become: yes  
+
+    - name: create users 
+      user: 
+        name: "{{ item.name }}"
+        groups:  "{{ item.group }}"
+        append: yes
+        password: "{{ item.password | password_hash('sha512', 'salty') }}"
+        password_expire_max: 30  
+      loop: "{{ users }}"
+      when: "'prod' in item.group"
+
+- name: 
+  hosts: dev
+  become: yes
+  vars_files: 
+    - locker.yml 
+
+  tasks: 
+    
+    - name: create groups
+      group: 
+        name: "{{ item.group }}" 
+        state: present 
+      loop: "{{ users }}" 
+      when: " 'dev' in item.group "
+
+    - name: create sudoers.d
+      copy:
+        dest: "/etc/sudoers.d/{{ item.name }}"
+        content: |
+          "{{ item.name }}" ALL= (ALL) NOPASSWD: ALL
+        mode: "0440"
+        validate: visudo -csf %s 
+      loop: "{{ users }}"    
+      when: item.group == 'dev'
+      become: yes  
+
+    - name: create users     
+      user: 
+        name: "{{ item.name }}" 
+        groups: "{{ item.group }}" 
+        append: yes  
+        password: "{{ item.password | password_hash('sha512', 'salty') }}"
+        password_expire_max: 30
+      loop: "{{ users }}"
+      when: "'dev' in item.group"     
+

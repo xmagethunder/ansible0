@@ -1,0 +1,67 @@
+---
+
+- name: enable ssh access port 22
+  hosts: all
+  become: true
+  tasks: 
+
+    - name: 
+      lineinfile: 
+        path: /etc/ssh/sshd_config
+        regexp: '^#?Port 22'
+ #        insertafter: '^#Listen '
+        line: 'Port 22'
+        state: present
+          
+      register: register  
+      changed_when: true    
+      notify:
+        - install
+        - port
+        - firewall
+        - restart 
+        - firewall port  
+
+    - name:
+      debug: 
+        var: sshd   
+ 
+  handlers: 
+  - name: install
+    dnf:
+      name: 
+        - python3-firewall 
+        - firewalld
+        - policycoreutils-python-utils
+      state: present 
+
+  - name: port          
+    seport: 
+      ports: 22
+      proto: tcp
+      setype: ssh_port_t 
+      state: present  
+
+  - name: firewall
+    firewalld:
+      service: ssh
+      permanent: true
+      state: enabled
+      immediate: yes 
+
+  - name: firewall port
+    firewalld:
+      port: 22/tcp
+      permanent: true
+      immediate: yes  
+      state: enabled
+
+  - name: restart
+    systemd: 
+      daemon-reload: true 
+      name: "{{ item }}"
+      state: restarted 
+    loop:
+      - firewalld
+      - sshd
+      - NetworkManager

@@ -1,0 +1,22 @@
+------------------{{ ansible_hostname }}-------------------------
+
+Welcome to {{ ansible_fqdn }} at {{ ansible_facts['default_ipv4']['address'] }} 
+
+{% for host in groups['all'] %}
+{{ hostvars[host]['ansible_facts']['default_ipv4']['address'] }} {{ hostvars[host]['ansible_facts']['fqdn'] }} {{ hostvars[host]['ansible_facts']['hostname'] }} 
+{% endfor %}
+
+{% if 'dev' in group_names %}
+Welcome to dev !!
+{% elif inventory_hostname in groups['prod'] %}
+Welcome to prod !! 
+{% endif %}
+
+Bios Version = {{ ansible_facts['bios_version'] | default('NONE') }}
+Memory Total = {{ ansible_memtotal_mb | default('NONE') }} 
+Memory Free = {{ ansible_memfree_mb | default('NONE') }}  
+DISK SIZE A = {{ ansible_devices.sda.size | default('NONE') }}
+
+{% if ansible_facts['devices']['sdb'] is defined %}
+DISK SIZE B = {{ ansible_facts['devices']['sdb']['size'] | default('NONE') }} 
+{% endif %}

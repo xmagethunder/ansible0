@@ -1,0 +1,7 @@
+---
+
+- name: run jinja role
+  hosts: all
+  tasks: 
+  roles:
+    - jinja 

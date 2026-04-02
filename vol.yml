@@ -1,0 +1,56 @@
+---
+- name: volume group 
+  hosts: all
+  become: true
+  tasks: 
+    
+    -  name: 
+       debug: 
+         var: ansible_facts['devices']['sda']['size'] 
+    -  name: 
+       parted: 
+         device: /dev/sdb
+         number: 1
+         state: present
+         part_start: 0%  
+         part_end: 100%
+         label: gpt  
+       when: ansible_facts['memfree_mb']| int <= 60000 
+
+    -  name:
+       lvg:
+         vg: RHCE
+         pvs: /dev/sdb1
+         pesize: 128K
+ 
+
+    -  name: 
+       lvol:
+         vg: RHCE
+         lv: lvol1
+         size: 10G  
+    
+    -  name: 
+       filesystem:
+         fstype: xfs
+         dev: /dev/RHCE/lvol1
+
+    -  name: 
+       file: 
+         state: directory
+         path: /mnt/RHCE  
+          
+
+    -  name:
+       mount: 
+         src: /dev/RHCE/lvol1
+         path: /mnt/RHCE
+         opts: defaults
+         state: mounted
+         fstype: xfs
+         dump: 0
+         passno: 0  
+   
+  
+            
+

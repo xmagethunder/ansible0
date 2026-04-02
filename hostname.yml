@@ -1,0 +1,10 @@
+---
+
+- name: 
+  hosts: all
+  become: true
+  tasks: 
+     
+    - name: change hostname to inventory hostname
+      hostname: 
+        name: "{{ inventory_hostname }}" 

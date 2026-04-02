@@ -1,0 +1,34 @@
+---
+
+- name: wdev index.html
+  hosts: all
+  become: yes
+  tasks: 
+    
+    - name:
+      group: 
+        name: wdev
+        state: present 
+
+    - name: create /wdev directory 
+      file: 
+        path: /wdev 
+        state: directory
+        mode: "2755" 
+        group: wdev 
+        setype: httpd_sys_content_t   
+        
+      
+    - name: index page for dev directory 
+      copy: 
+        content: development
+        dest: /wdev/index.html 
+        setype: httpd_sys_content_t  
+          
+
+    - name: sym link for var/www/html
+      file: 
+        src: /wdev
+        dest: /var/www/html/wdev  
+        state: link
+        force: yes 

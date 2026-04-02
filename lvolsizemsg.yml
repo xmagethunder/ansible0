@@ -1,0 +1,57 @@
+---
+
+- name: run logical volume of certain size with msgs
+  hosts: all 
+  become: true
+  ignore_errors: yes  
+  tasks: 
+   
+
+    - name: check if volume group exists
+      command: vgs RHCE
+      register: RHCE
+    
+    - name: 
+      debug: 
+        var: RHCE 
+       
+    - name: assertion 
+      assert:
+        that:  
+        - RHCE.rc == 0 
+        success_msg:  volume group RHCE exists
+        fail_msg: volume group RHCE does not exist    
+      
+    - name: fail
+      fail: 
+        msg: volume group RHCE does not exist
+      when: RHCE is failed    
+      
+    - name: 
+      lvol: 
+        vg: RHCE
+        lv: lvol0
+        size: 15G
+      register: ll 
+       
+    - name: 
+      debug: 
+        var: ll    
+
+    - name:
+      lvol: 
+        vg: RHCE
+        lv: lvol0 
+        size: 3G 
+      when: ll is failed and "insufficient free space" in ll.err 
+
+    - name: 
+      filesystem: 
+        fstype: xfs
+        dev: /dev/RHCE/lvol0 
+
+  
+
+
+          #   - name:
+      # when: ansible_facts['lvm']['vgs']['RHCE']['free_g'] | int < 11

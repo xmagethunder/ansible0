@@ -1,0 +1,14 @@
+----------------------------{{ ansible_hostname }}-----------------
+
+{% for host in groups['all'] %}
+{% if host in inventory_hostname %} 
+Welcome to {{ hostvars[host]['ansible_fqdn'] }}
+IP ADDRESS: {{ hostvars[host]['ansible_default_ipv4']['address'] }}
+{%endif%}
+{%endfor%} 
+
+{% if 'dev' in group_names %}
+DEV HOST GROUP
+{%elif 'prod' in group_names %}
+PROD HOST GROUP 
+{%endif}

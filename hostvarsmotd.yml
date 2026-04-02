@@ -1,0 +1,46 @@
+---
+
+- name: hostvars message of the day 
+  hosts: all
+  become: true
+  tasks: 
+     - block: 
+
+       - name: verify directory  
+         stat: 
+           path: /home/ansible/ansible0motd
+         register: path_check
+
+       - debug: 
+           var: path_check    
+
+       - name: hostvarsmotd.j2 block task
+         template: 
+           src: hostvarsmotd.j2
+           dest: /home/ansible/ansible0motd/hostvarsmotd.j2
+         failed_when: path_check.stat.size | int > 70 
+
+       rescue: 
+
+         - name: verify directory 
+           stat: 
+             path: /home/ansible/ansible0motd
+           register: path_check1
+
+         - name: 
+           debug: 
+             var: path_check1 
+
+         - name: hostvarsmotd.j2 rescue task
+           template: 
+             src: hostvarsmotd.j2
+             dest: /home/ansible/ansible0motd/hostvarsmotd
+           when: path_check1.stat.exists is true and path_check1.stat.isdir is true    
+           notify: delete j2 file
+
+  handlers: 
+  - name: delete j2 file
+    file: 
+      path: /home/ansible/ansible0motd/hostvarsmotd.j2
+      state: absent     
+        

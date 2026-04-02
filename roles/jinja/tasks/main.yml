@@ -1,0 +1,66 @@
+---
+# tasks file for jinja
+
+- name: 
+  group: 
+    name: "{{ group }}"
+    state: present 
+
+- name: 
+  stat: 
+    name: "{{ directory }}"
+  register: variable
+
+- name: 
+  debug:
+    var:  variable  
+
+- name:
+  file: 
+    path: "{{ directory }}" 
+    state:  directory  
+    group: "{{ group }}"  
+    mode: "2755"
+    setype: httpd_sys_content_t
+  when: not variable.stat.exists
+
+- name: 
+  template: 
+    src: jinja.j2
+    dest: "{{ directory }}/index.html"
+    group: "{{ group }}"
+    setype: httpd_sys_content_t
+   
+
+- name: 
+  file: 
+    state: link
+    src: "{{ directory }}"
+    dest: "/var/www/html/{{ directory }}" 
+
+- name: 
+  package_facts:
+
+
+- name: 
+  dnf: 
+    name: "{{ item }}"
+  loop: 
+    - firewalld
+    - python3-firewall   
+  when: ansible_facts.packages.get(item) is not defined
+
+
+- name: 
+  service: 
+    name: "{{ item }}" 
+    state: restarted 
+    enabled: true  
+  loop: 
+    - firewalld
+    - NetworkManager
+  notify: service     
+
+
+
+

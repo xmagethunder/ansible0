@@ -1,0 +1,57 @@
+---
+
+- name: logical volume 
+  hosts: all 
+  become: true
+  tasks: 
+     
+    - name: 
+      parted:
+        device: /dev/sdb
+        number: 1
+        state: present
+        part_start: 0%
+        part_end: 100%
+        state: present
+        label: gpt
+
+    - name:
+      lvg: 
+        pvs: /dev/sdb1
+        vg: RHCE
+        pesize: 16
+        state: active
+
+    - name:
+      lvol:
+        vg: RHCE
+        lv: TASK
+        size: 5G 
+        state: present  
+    - name: 
+      filesystem:
+        fstype: xfs
+        dev: /dev/RHCE/TASK 
+        state: present
+
+    - name: 
+      stat:
+        path: /mnt/volRHCE
+      register: data
+
+    - name: 
+      file:
+        state: directory
+        path: /mnt/volRHCE
+      when: not data.stat.exists
+
+    - name: 
+      mount:
+        path: /mnt/volRHCE 
+        src: /dev/RHCE/TASK
+        opts: defaults
+        state: mounted
+        fstype: xfs
+        dump: 0
+        passno: 0  
+     

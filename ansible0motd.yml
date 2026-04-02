@@ -1,0 +1,19 @@
+---
+
+- name: message of the day 
+  hosts: all
+  become: true
+  tasks: 
+    
+    - name: create directory for message of the day
+      file: 
+        state: directory 
+        path: /home/ansible/ansible0motd
+        owner: ansible
+        group: ansible
+        mode: "774"
+
+    - name: motd
+      template: 
+        src: ansible0motd.j2
+        dest: /home/ansible/ansible0motd

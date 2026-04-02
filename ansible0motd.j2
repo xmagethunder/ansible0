@@ -1,0 +1,8 @@
+--------------------------{{ ansible_hostname }}------------------------------
+
+name: {{ ansible_fqdn }}
+ip address: {{ ansible_facts['default_ipv4']['address'] }} 
+bios_version: {{ ansible_bios_version }}
+OS Version: {{ ansible_os_family }} 
+Memory Total MB: {{ansible_memtotal_mb }}
+MEM FREE: {{ansible_memfree_mb }}
